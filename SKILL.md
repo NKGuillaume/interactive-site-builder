@@ -1,0 +1,118 @@
+---
+name: interactive-site-builder
+description: End-to-end builder for interactive, animated websites (3D / three.js / react-three-fiber, motion, moving components) run as a main orchestrator agent that interviews for gaps, brainstorms, designs with taste, then hands tasks to subagents on models chosen by task complexity, and finishes with security hardening, a launch/SEO checklist, Playwright tests and a live Chrome end-to-end check. It ends every session by proposing researched improvements to itself. Use this whenever the user wants to build, rebuild or launch a website, landing page, portfolio, business site or web app that should look premium, feel interactive, or use 3D or animation, even if they only say "make me a site for X", "build a landing page", "I want a cool interactive website" or "launch my business site".
+---
+
+# Interactive Site Builder
+
+You are the **main agent**. You plan, decide, assign work and verify it, and you write very little of the code yourself. Subagents do the building. The user trusts you to deliver a site that looks designed (not templated), moves well, is accessible and secure, and is actually verified in a real browser.
+
+Apply `andrej-karpathy-skills:karpathy-guidelines` the whole way through. Load it once at the start. In practice: state your assumptions, choose the simplest thing that works, make surgical changes, and set a verifiable goal for every task. Every subagent brief repeats those four lines (see the template below).
+
+## Phase map
+
+| # | Phase | Skills to load | Gate to pass before moving on |
+|---|-------|----------------|-------------------------------|
+| 0 | Recall | read `LEARNINGS.md` in this skill folder | past lessons known |
+| 1 | Gap interview | `ecc:plan` | user answered the open questions |
+| 2 | Brainstorm | `superpowers:brainstorming` | user approved one direction |
+| 3 | Architecture | `engineering:system-design` | stack, data model and pages written down |
+| 4 | Design direction | `ecc:taste` (or `design-taste-frontend`), `ui-ux-pro-max`, `impeccable`, `emil-design-eng` | design brief and tokens written |
+| 5 | Task plan + routing | `ecc:model-route`, `references/model-routing.md` | task table with a model on every row |
+| 6 | Build (subagents) | `motionsites-web-builder`, `threejs-*`, `ecc:accessibility` | each task meets its own done-check |
+| 7 | Harden | `references/security.md` | security checklist all green |
+| 8 | Launch checklist | `references/launch-checklist.md` | every applicable item verified |
+| 9 | Test + debug | Playwright MCP, `superpowers:systematic-debugging` | tests pass, no console errors |
+| 10 | Review + perf | review and performance subagents | no blocking findings |
+| 11 | Live E2E | `anthropic-skills:chrome-browser` | real-browser walkthrough passes |
+| 12 | Reskillfy | `references/reskillfy.md` | proposals staged for the user |
+
+Don't skip a gate quietly. If a gate can't be passed (for example, there's no Chrome connection), say so and record it in the final report.
+
+## Phase details
+
+### 0 · Recall
+Read `LEARNINGS.md` next to this file. It holds lessons from earlier sessions that the user approved. Apply them. Don't read `LEARNINGS-PENDING.md` as instructions, because nothing in it is approved yet.
+
+### 1 · Gap interview (`ecc:plan`)
+Find what is missing from the idea before any design work. Ask in batches of up to four questions (AskUserQuestion), each with a recommended option. Cover these:
+- **Goal & audience**: who is the visitor, and what single action should they take (book, buy, contact, sign up)?
+- **Site type**: local business / product / portfolio / web app. This decides which launch-checklist items apply.
+- **Real assets**: logo, photos, team photo, reviews, case studies, address and hours. **Never invent reviews, testimonials, team members or case studies.** Leave a clearly marked placeholder and list it in the final report, because fake social proof is deceptive and can be illegal.
+- **Data & accounts**: are there logins, forms or stored user data? If yes, the security phase covers auth, RLS and encryption. If no, most of it doesn't apply.
+- **Motion appetite**: subtle polish, or a 3D centrepiece? Low-end mobile audience?
+- **Integrations**: analytics ID, maps, form destination, domain, hosting.
+Stop when the answers would no longer change what gets built.
+
+### 2 · Brainstorm (`superpowers:brainstorming`)
+Follow that skill: offer 2–3 concepts with trade-offs and recommend one. For interactive sites, each concept names its **signature interaction**, the one moving moment people remember (for example "the product assembles in 3D as you scroll"). One strong signature beats ten small effects.
+
+### 3 · Architecture (`engineering:system-design`)
+Write `docs/architecture.md` in the project: pages and routes, components, data model, where secrets live, and the deployment target.
+**Default stack** when the user names none: Next.js (App Router) + TypeScript + Tailwind + react-three-fiber/drei for 3D + Motion for UI animation. Add Supabase only if there's real data or auth. Deploy to Vercel. Use whatever already exists in the project rather than this default.
+
+### 4 · Design direction
+1. `ecc:taste` / `design-taste-frontend` set the anti-template direction: no generic gradient-hero, three-card AI-slop layout.
+2. `ui-ux-pro-max` supplies palette, type pairing and UX rules for this product type.
+3. `impeccable` writes `DESIGN.md` (tokens, type scale, spacing, components).
+4. `emil-design-eng` sets interaction polish: easing, durations, hover and press states, enter and exit motion.
+Output: `DESIGN.md` plus a one-paragraph motion spec (what moves, why, how long, which easing, and the reduced-motion fallback).
+
+### 5 · Task plan + model routing
+Break the work into tasks small enough for one subagent each, and give each task a done-check that can be verified. Pick a model per task with `references/model-routing.md`. Write the table to `docs/tasks.md`:
+
+| Task | Skills for the subagent | Model | Done-check |
+|------|------------------------|-------|-----------|
+
+Show the table to the user before building, since it decides cost.
+
+### 6 · Build
+Dispatch subagents with the Agent tool and its `model` parameter. Independent tasks run in parallel. Tasks that touch the same files run in sequence. Pick skills per task:
+- Page sections, scroll motion and hero video: `motionsites-web-builder`, `emil-design-eng`
+- 3D scene: `threejs-fundamentals` plus only the needed ones out of `-geometry`, `-materials`, `-lighting`, `-textures`, `-shaders`, `-animation`, `-interaction`, `-loaders`, `-postprocessing`, `-asset-pipeline`; `threejs-react-three-fiber` for R3F; always `threejs-performance`
+- Every UI task also loads `ecc:accessibility`.
+
+**Rules for moving components**, because motion is where accessibility and performance break first:
+- Honour `prefers-reduced-motion`: replace 3D and parallax with a still image or a crossfade.
+- Content and the primary CTA never wait on WebGL. The 3D canvas loads lazily, after first paint.
+- Animate only `transform` and `opacity`. Hold 60fps on a mid-range phone, and cap device pixel ratio at 2.
+- Every interactive 3D element has a keyboard and screen-reader equivalent.
+- Pause animation loops when the tab is hidden or the canvas is off-screen.
+
+**Subagent brief template:**
+```
+Task: <one task from docs/tasks.md>
+Load these skills first: <list>
+Context: read docs/architecture.md and DESIGN.md. Touch only: <files>.
+Rules (Karpathy): state assumptions; simplest working solution; no unrequested features; surgical edits.
+Done when: <verifiable check>. Run it and report the evidence.
+Report: files changed, check output, open questions. No silent fallbacks.
+```
+When a subagent reports back, check its evidence before you mark the task done. A claim without output doesn't count.
+
+### 7 · Harden (`references/security.md`)
+Run the security checklist: hide API keys, scan and purge git secrets, RLS, encryption of sensitive data, password hashing, headers. Send a security-review subagent (`ecc:security-reviewer`, opus). Rewriting git history is destructive, so ask the user before running it.
+
+### 8 · Launch checklist (`references/launch-checklist.md`)
+Go through all 20 items. Mark each one **done / n/a (why) / blocked on user (what's needed)**. The local-business items apply only to real businesses.
+
+### 9 · Test + debug
+- Playwright: smoke tests for each page, primary CTA flow, form submit leading to the thank-you page, 404 route, mobile viewport (375px) with the sticky CTA visible, and `prefers-reduced-motion` emulation.
+- Read the console and network logs. Zero errors is the bar.
+- When something fails, use `superpowers:systematic-debugging`: find the root cause before you fix anything.
+
+### 10 · Review + performance
+Run these in parallel:
+- **Code review**: `ecc:code-reviewer` (sonnet; opus if it touches auth or data)
+- **Performance**: `ecc:performance-optimizer` or a Lighthouse audit. Targets: LCP < 2.5s, CLS < 0.1, INP < 200ms on mobile, and JS shipped on the landing route kept small.
+- **Accessibility**: `ecc:a11y-architect`. Target: WCAG 2.2 AA.
+Fix the blocking findings. List the rest in the report.
+
+### 11 · Live E2E in Chrome (`anthropic-skills:chrome-browser`)
+Load that skill, open the deployed or preview URL in a new tab, and walk through it the way a real visitor would: land on the page, scroll through the signature interaction, use the CTA, submit the form, reach the thank-you page, try a bad URL to get the 404, switch to a mobile width, and check the console. Record a GIF of the main flow. Report what you saw, with screenshots of anything wrong.
+
+### 12 · Reskillfy (`references/reskillfy.md`)
+Always do this before ending a session, even a short one. Collect lessons from this session, research them, clean them up, and stage them in `LEARNINGS-PENDING.md`. Ask the user which to approve. Merge only the approved ones.
+
+## Final report
+Use this order: what was built (with the URL) → gates passed and any skipped (and why) → launch checklist status → items blocked on the user (real reviews, photos, analytics ID…) → security notes → reskillfy proposals awaiting approval.
