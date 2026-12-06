@@ -14,6 +14,7 @@ Apply only what fits the project. A static site with no forms skips the data ite
 - **Hash passwords**: use Supabase Auth (or another provider) and never store passwords yourself. If you truly must, use argon2id (or bcrypt cost ≥ 12) and never a fast hash like SHA/MD5.
 - **Encrypt sensitive data**: everything in transit goes over TLS. For sensitive fields at rest (phone numbers, addresses, health or financial data), use Supabase Vault or pgcrypto with the key held outside the database. Collect less data when you can, since data you don't store can't leak.
 - Validate every form input on the server. Rate-limit form endpoints, and add a honeypot or captcha on public forms.
+- **Multiplayer state from peers** (Realtime broadcast, WebRTC): type-check every field that reaches the DOM or a spread, not just its container; use `Number.isSafeInteger` and cap how far a version counter may jump per message, or one huge value freezes the room; keep peer-visible ids separate from ids used elsewhere (such as score device ids).
 
 ## Headers & platform
 - Security headers: CSP, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS. If you load third-party scripts (analytics, maps), allow their origins in the CSP.

@@ -50,6 +50,7 @@ Follow that skill: offer 2–3 concepts with trade-offs and recommend one. For i
 ### 3 · Architecture (`engineering:system-design`)
 Write `docs/architecture.md` in the project: pages and routes, components, data model, where secrets live, and the deployment target.
 **Default stack** when the user names none: Next.js (App Router) + TypeScript + Tailwind + react-three-fiber/drei for 3D + Motion for UI animation. Add Supabase only if there's real data or auth. Deploy to Vercel. Use whatever already exists in the project rather than this default.
+If the project starts as a copy of another, list every copied identity constant in `docs/architecture.md` (name, launch or epoch dates, table and storage prefixes, channel names, domains) and reset each one.
 
 ### 4 · Design direction
 1. `ecc:taste` / `design-taste-frontend` set the anti-template direction: no generic gradient-hero, three-card AI-slop layout.
@@ -64,10 +65,11 @@ Break the work into tasks small enough for one subagent each, and give each task
 | Task | Skills for the subagent | Model | Done-check |
 |------|------------------------|-------|-----------|
 
+When two tasks meet at a module, write its exact interface into both briefs so they can be built side by side. When several tasks touch one stylesheet, give each its own named, marked block.
 Show the table to the user before building, since it decides cost.
 
 ### 6 · Build
-Dispatch subagents with the Agent tool and its `model` parameter. Independent tasks run in parallel. Tasks that touch the same files run in sequence. Pick skills per task:
+Dispatch subagents with the Agent tool and its `model` parameter. Run at most two subagents at once and queue the rest. Tasks that touch the same files run in sequence. Pick skills per task:
 - Page sections, scroll motion and hero video: `motionsites-web-builder`, `emil-design-eng`
 - 3D scene: `threejs-fundamentals` plus only the needed ones out of `-geometry`, `-materials`, `-lighting`, `-textures`, `-shaders`, `-animation`, `-interaction`, `-loaders`, `-postprocessing`, `-asset-pipeline`; `threejs-react-three-fiber` for R3F; always `threejs-performance`
 - Every UI task also loads `ecc:accessibility`.
@@ -88,7 +90,7 @@ Rules (Karpathy): state assumptions; simplest working solution; no unrequested f
 Done when: <verifiable check>. Run it and report the evidence.
 Report: files changed, check output, open questions. No silent fallbacks.
 ```
-When a subagent reports back, check its evidence before you mark the task done. A claim without output doesn't count.
+When a subagent reports back, check its evidence before you mark the task done. A claim without output doesn't count. For visual work, open its screenshots yourself: a visual task with no renders is not done. Cap visual tuning at 3 rounds, then report what remains.
 
 ### 7 · Harden (`references/security.md`)
 Run the security checklist: hide API keys, scan and purge git secrets, RLS, encryption of sensitive data, password hashing, headers. Send a security-review subagent (`ecc:security-reviewer`, opus). Rewriting git history is destructive, so ask the user before running it.
@@ -109,7 +111,7 @@ Run these in parallel:
 Fix the blocking findings. List the rest in the report.
 
 ### 11 · Live E2E in Chrome (`anthropic-skills:chrome-browser`)
-Load that skill, open the deployed or preview URL in a new tab, and walk through it the way a real visitor would: land on the page, scroll through the signature interaction, use the CTA, submit the form, reach the thank-you page, try a bad URL to get the 404, switch to a mobile width, and check the console. Record a GIF of the main flow. Report what you saw, with screenshots of anything wrong.
+Get the live URL from the hosting project's domain list (never assume `<name>.vercel.app` is yours: the plain name may belong to someone else). Load that skill, open that URL in a new tab, and walk through it the way a real visitor would: land on the page, scroll through the signature interaction, use the CTA, submit the form, reach the thank-you page, try a bad URL to get the 404, switch to a mobile width, and check the console. Record a GIF of the main flow. Report what you saw, with screenshots of anything wrong.
 
 ### 12 · Reskillfy (`references/reskillfy.md`)
 Always do this before ending a session, even a short one. Collect lessons from this session, research them, clean them up, and stage them in `LEARNINGS-PENDING.md`. Ask the user which to approve. Merge only the approved ones.
