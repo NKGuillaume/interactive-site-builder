@@ -17,15 +17,16 @@ Apply `andrej-karpathy-skills:karpathy-guidelines` the whole way through. Load i
 | 1 | Gap interview | `ecc:plan` | user answered the open questions |
 | 2 | Brainstorm | `superpowers:brainstorming` | user approved one direction |
 | 3 | Architecture | `engineering:system-design` | stack, data model and pages written down |
-| 4 | Design direction | `ecc:taste` (or `design-taste-frontend`), `ui-ux-pro-max`, `impeccable`, `emil-design-eng` | design brief and tokens written |
+| 4 | Design direction | `motionsites-web-builder` (reference), `ecc:taste` (or `design-taste-frontend`), `ui-ux-pro-max`, `impeccable`, `emil-design-eng` | design brief and tokens written |
 | 5 | Task plan + routing | `ecc:model-route`, `references/model-routing.md` | task table with a model on every row |
 | 6 | Build (subagents) | `motionsites-web-builder`, `threejs-*`, `ecc:accessibility` | each task meets its own done-check |
 | 7 | Harden | `references/security.md` | security checklist all green |
 | 8 | Launch checklist | `references/launch-checklist.md` | every applicable item verified |
 | 9 | Test + debug | Playwright MCP, `superpowers:systematic-debugging` | tests pass, no console errors |
 | 10 | Review + perf | review and performance subagents | no blocking findings |
-| 11 | Live E2E | `anthropic-skills:chrome-browser` | real-browser walkthrough passes |
-| 12 | Reskillfy | `references/reskillfy.md` | proposals staged for the user |
+| 11 | Ship | `ecc:git-workflow`, hosting and database tools | live URL serves the build with its headers |
+| 12 | Live E2E | `anthropic-skills:chrome-browser` (Playwright fallback) | real-browser walkthrough passes |
+| 13 | Reskillfy | `references/reskillfy.md` | proposals staged for the user |
 
 Don't skip a gate quietly. If a gate can't be passed (for example, there's no Chrome connection), say so and record it in the final report.
 
@@ -37,7 +38,7 @@ Read `LEARNINGS.md` next to this file. It holds lessons from earlier sessions th
 ### 1 · Gap interview (`ecc:plan`)
 Find what is missing from the idea before any design work. Ask in batches of up to four questions (AskUserQuestion), each with a recommended option. Cover these:
 - **Goal & audience**: who is the visitor, and what single action should they take (book, buy, contact, sign up)?
-- **Site type**: local business / product / portfolio / web app. This decides which launch-checklist items apply.
+- **Site type**: local business / product / portfolio / web app / game. This picks the track: **marketing** (the phases as written) or **app/game**, where the core loop (play a round, finish a game) stands in for the CTA/form/thank-you flow in Phases 8, 9 and 12, and marketing-only checklist items are n/a.
 - **Real assets**: logo, photos, team photo, reviews, case studies, address and hours. **Never invent reviews, testimonials, team members or case studies.** Leave a clearly marked placeholder and list it in the final report, because fake social proof is deceptive and can be illegal.
 - **Data & accounts**: are there logins, forms or stored user data? If yes, the security phase covers auth, RLS and encryption. If no, most of it doesn't apply.
 - **Motion appetite**: subtle polish, or a 3D centrepiece? Low-end mobile audience?
@@ -51,13 +52,16 @@ Follow that skill: offer 2–3 concepts with trade-offs and recommend one. For i
 Write `docs/architecture.md` in the project: pages and routes, components, data model, where secrets live, and the deployment target.
 **Default stack** when the user names none: Next.js (App Router) + TypeScript + Tailwind + react-three-fiber/drei for 3D + Motion for UI animation. Add Supabase only if there's real data or auth. Deploy to Vercel. Use whatever already exists in the project rather than this default.
 If the project starts as a copy of another, list every copied identity constant in `docs/architecture.md` (name, launch or epoch dates, table and storage prefixes, channel names, domains) and reset each one.
+If there is multiplayer, user data or auth, write a one-paragraph **trust model** into `docs/architecture.md`: who can send what, and what the server or host re-checks. Phase 7 then confirms it rather than discovering it.
 
 ### 4 · Design direction
+0. Start from **one reference design** (`motionsites-web-builder` examples or its MCP) that fits the concept, and name it in `DESIGN.md`. A real reference beats a vague brief.
 1. `ecc:taste` / `design-taste-frontend` set the anti-template direction: no generic gradient-hero, three-card AI-slop layout.
 2. `ui-ux-pro-max` supplies palette, type pairing and UX rules for this product type.
 3. `impeccable` writes `DESIGN.md` (tokens, type scale, spacing, components).
 4. `emil-design-eng` sets interaction polish: easing, durations, hover and press states, enter and exit motion.
 Output: `DESIGN.md` plus a one-paragraph motion spec (what moves, why, how long, which easing, and the reduced-motion fallback).
+Once the user approves `DESIGN.md`, it overrides generic taste rules and design-hook findings. Suppress such findings narrowly, giving that as the reason.
 
 ### 5 · Task plan + model routing
 Break the work into tasks small enough for one subagent each, and give each task a done-check that can be verified. Pick a model per task with `references/model-routing.md`. Write the table to `docs/tasks.md`:
@@ -73,6 +77,7 @@ Dispatch subagents with the Agent tool and its `model` parameter. Run at most tw
 - Page sections, scroll motion and hero video: `motionsites-web-builder`, `emil-design-eng`
 - 3D scene: `threejs-fundamentals` plus only the needed ones out of `-geometry`, `-materials`, `-lighting`, `-textures`, `-shaders`, `-animation`, `-interaction`, `-loaders`, `-postprocessing`, `-asset-pipeline`; `threejs-react-three-fiber` for R3F; always `threejs-performance`
 - Every UI task also loads `ecc:accessibility`.
+- **App/game track:** pure rules and data come first and are built test-first (`superpowers:test-driven-development`). For games, simulate the score distribution and show it to the user before any UI is built.
 
 **Rules for moving components**, because motion is where accessibility and performance break first:
 - Honour `prefers-reduced-motion`: replace 3D and parallax with a still image or a crossfade.
@@ -86,6 +91,7 @@ Dispatch subagents with the Agent tool and its `model` parameter. Run at most tw
 Task: <one task from docs/tasks.md>
 Load these skills first: <list>
 Context: read docs/architecture.md and DESIGN.md. Touch only: <files>.
+You may be resuming: check the current state of your files first. Use your own dev-server port and stop every server you start before reporting.
 Rules (Karpathy): state assumptions; simplest working solution; no unrequested features; surgical edits.
 Done when: <verifiable check>. Run it and report the evidence.
 Report: files changed, check output, open questions. No silent fallbacks.
@@ -108,12 +114,16 @@ Run these in parallel:
 - **Code review**: `ecc:code-reviewer` (sonnet; opus if it touches auth or data)
 - **Performance**: `ecc:performance-optimizer` or a Lighthouse audit. Targets: LCP < 2.5s, CLS < 0.1, INP < 200ms on mobile, and JS shipped on the landing route kept small.
 - **Accessibility**: `ecc:a11y-architect`. Target: WCAG 2.2 AA.
-Fix the blocking findings. List the rest in the report.
+- **Design**: score screenshots of the main screens (375 px and desktop) against `motionsites-web-builder` references/review.md. Aim for an average of 8+.
+Fix the blocking findings and the two weakest design scores. List the rest in the report.
 
-### 11 · Live E2E in Chrome (`anthropic-skills:chrome-browser`)
-Get the live URL from the hosting project's domain list (never assume `<name>.vercel.app` is yours: the plain name may belong to someone else). Load that skill, open that URL in a new tab, and walk through it the way a real visitor would: land on the page, scroll through the signature interaction, use the CTA, submit the form, reach the thank-you page, try a bad URL to get the 404, switch to a mobile width, and check the console. Record a GIF of the main flow. Report what you saw, with screenshots of anything wrong.
+### 11 · Ship
+Commit, then create the repo, push, set the hosting env vars, apply database migrations and deploy. Ask before creating the repo and before applying migrations. Read the live URL from the hosting project's domain list (never assume `<name>.vercel.app` is yours: the plain name may belong to someone else). On that URL, check that every page returns 200, that the CSP and security headers are there, and that dev-only pages return 404. Verify the database from outside with the public key: allowed calls work and denied ones fail.
 
-### 12 · Reskillfy (`references/reskillfy.md`)
+### 12 · Live E2E in Chrome (`anthropic-skills:chrome-browser`)
+Load that skill, open the live URL in a new tab, and walk through it the way a real visitor would: land on the page, scroll through the signature interaction, use the CTA, submit the form, reach the thank-you page, try a bad URL to get the 404, switch to a mobile width, and check the console. Record a GIF of the main flow. Report what you saw, with screenshots of anything wrong. Don't create real records while you're at it: no finished daily scores, no form submissions to real inboxes. If Chrome is unavailable or its screenshots fail twice, run the same walkthrough with Playwright against the live URL and say so.
+
+### 13 · Reskillfy (`references/reskillfy.md`)
 Always do this before ending a session, even a short one. Collect lessons from this session, research them, clean them up, and stage them in `LEARNINGS-PENDING.md`. Ask the user which to approve. Merge only the approved ones.
 
 ## Final report
