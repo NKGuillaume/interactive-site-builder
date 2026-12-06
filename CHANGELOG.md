@@ -10,3 +10,6 @@
 - 2026-12-06 · New Phase 11 Ship (repo, env, migrations with approval, deploy, live URL from the domain list, header and DB checks). Live E2E is now 12 with a Playwright fallback; Reskillfy is 13.
 - 2026-12-06 · Phase 3 trust model for multiplayer, data or auth; brief template: resume-safe, own dev-server port, stop servers.
 - 2026-12-06 · Phase 4 starts from a named reference design; Phase 10 adds a rubric design score; an approved DESIGN.md beats generic taste rules.
+- 2026-12-06 · Phase 10 runs reviewers two at a time and folds the design score into the accessibility pass (it contradicted the two-agent cap).
+- 2026-12-06 · New "Change requests mid-build" section: pause agents, update the plan and tasks, sweep renames everywhere, resume.
+- 2026-12-06 · Final report adds a ship-status line; the task table has a cost column and the user is warned when the session runs well over it.

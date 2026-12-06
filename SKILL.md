@@ -66,8 +66,10 @@ Once the user approves `DESIGN.md`, it overrides generic taste rules and design-
 ### 5 · Task plan + model routing
 Break the work into tasks small enough for one subagent each, and give each task a done-check that can be verified. Pick a model per task with `references/model-routing.md`. Write the table to `docs/tasks.md`:
 
-| Task | Skills for the subagent | Model | Done-check |
-|------|------------------------|-------|-----------|
+| Task | Skills for the subagent | Model | Done-check | Est. cost |
+|------|------------------------|-------|-----------|-----------|
+
+Give a rough total too. If the session runs well past it (for example, double), tell the user before starting more opus work.
 
 When two tasks meet at a module, write its exact interface into both briefs so they can be built side by side. When several tasks touch one stylesheet, give each its own named, marked block.
 Show the table to the user before building, since it decides cost.
@@ -110,11 +112,10 @@ Go through all 20 items. Mark each one **done / n/a (why) / blocked on user (wha
 - When something fails, use `superpowers:systematic-debugging`: find the root cause before you fix anything.
 
 ### 10 · Review + performance
-Run these in parallel:
+Run these two at a time (the two-agent cap holds here too). The accessibility agent also takes the design score, since both work from the same screenshots:
 - **Code review**: `ecc:code-reviewer` (sonnet; opus if it touches auth or data)
 - **Performance**: `ecc:performance-optimizer` or a Lighthouse audit. Targets: LCP < 2.5s, CLS < 0.1, INP < 200ms on mobile, and JS shipped on the landing route kept small.
-- **Accessibility**: `ecc:a11y-architect`. Target: WCAG 2.2 AA.
-- **Design**: score screenshots of the main screens (375 px and desktop) against `motionsites-web-builder` references/review.md. Aim for an average of 8+.
+- **Accessibility + design**: `ecc:a11y-architect`. Target: WCAG 2.2 AA. Then score screenshots of the main screens (375 px and desktop) against `motionsites-web-builder` references/review.md. Aim for an average of 8+.
 Fix the blocking findings and the two weakest design scores. List the rest in the report.
 
 ### 11 · Ship
@@ -126,5 +127,13 @@ Load that skill, open the live URL in a new tab, and walk through it the way a r
 ### 13 · Reskillfy (`references/reskillfy.md`)
 Always do this before ending a session, even a short one. Collect lessons from this session, research them, clean them up, and stage them in `LEARNINGS-PENDING.md`. Ask the user which to approve. Merge only the approved ones.
 
+## Change requests mid-build
+When the user changes direction partway (a rename, a new look, a new feature):
+1. Let in-flight agents finish, or pause the ones whose files the change touches.
+2. Update `docs/plan.md` and `docs/tasks.md`.
+3. For a rename, sweep every reference: code, copy, table and storage prefixes, channel names, docs and memory.
+4. Then resume.
+If the request is a new skill or method (for example a premium design pass), fold it into the remaining phases rather than starting over.
+
 ## Final report
-Use this order: what was built (with the URL) → gates passed and any skipped (and why) → launch checklist status → items blocked on the user (real reviews, photos, analytics ID…) → security notes → reskillfy proposals awaiting approval.
+Use this order: what was built (with the URL) → ship status (repo, deploy, migrations, live checks) → gates passed and any skipped (and why) → launch checklist status → items blocked on the user (real reviews, photos, analytics ID…) → security notes → reskillfy proposals awaiting approval.
