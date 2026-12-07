@@ -18,6 +18,8 @@ Apply only what fits the project. A static site with no forms skips the data ite
 
 ## Headers & platform
 - Security headers: CSP, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS. If you load third-party scripts (analytics, maps), allow their origins in the CSP.
+- With a strict CSP (no `'unsafe-inline'` in style-src), never set inline `style` attributes, either in HTML or via setAttribute. Set custom properties via `el.style.setProperty` (CSSOM is allowed). Dev servers send no CSP, so this only breaks in production; test the built preview with the headers.
+- When private stats need a public face, add a separate endpoint that returns only the aggregate shown (totals, no rows, IDs or dates). Never loosen the private endpoint's gate. Make the public widget hide itself on any failure.
 - Run `npm audit` and fix high and critical issues.
 - Error pages and responses must not leak stack traces.
 

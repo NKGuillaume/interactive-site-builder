@@ -13,3 +13,10 @@
 - 2026-12-06 · Phase 10 runs reviewers two at a time and folds the design score into the accessibility pass (it contradicted the two-agent cap).
 - 2026-12-06 · New "Change requests mid-build" section: pause agents, update the plan and tasks, sweep renames everywhere, resume.
 - 2026-12-06 · Final report adds a ship-status line; the task table has a cost column and the user is warned when the session runs well over it.
+- 2026-12-06 · Phase 2: extending a project with an approved direction skips new concepts (Awaken v2 run).
+- 2026-12-06 · Phase 5: a new variant of an existing field lists and tests every branch on it (blocking review finding: optional penalty allowed repeat logging).
+- 2026-12-06 · Phase 6: stored-data changes run the full e2e suite; no done-checks with user-impossible workaround steps; resume a stopped subagent with SendMessage.
+- 2026-12-07 · Phase 1 lean track for small/owner-only pages (user chose lean for a stats dashboard).
+- 2026-12-07 · security.md: strict CSP forbids style attributes (use CSSOM setProperty); private stats go public only via a separate aggregate-only endpoint.
+- 2026-12-07 · LEARNINGS: `[hidden]` reset in every stylesheet (a display:flex form stayed visible).
+- 2026-12-07 · Phase 9: check the port serves your app; test scripts read secrets from file. Phase 11: env before first deploy, hosting MCP when CLI is blocked.

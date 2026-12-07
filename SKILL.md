@@ -39,6 +39,7 @@ Read `LEARNINGS.md` next to this file. It holds lessons from earlier sessions th
 Find what is missing from the idea before any design work. Ask in batches of up to four questions (AskUserQuestion), each with a recommended option. Cover these:
 - **Goal & audience**: who is the visitor, and what single action should they take (book, buy, contact, sign up)?
 - **Site type**: local business / product / portfolio / web app / game. This picks the track: **marketing** (the phases as written) or **app/game**, where the core loop (play a round, finish a game) stands in for the CTA/form/thank-you flow in Phases 8, 9 and 12, and marketing-only checklist items are n/a.
+- **Lean track**: for a small or owner-only page (dashboard, admin, tool), offer it. One design direction (Phase 4 compact: `DESIGN.md` plus a motion line), build inline without subagents, Phases 7, 9 and 11 still apply, Phase 8 only the items that fit, and in Phase 10 the main agent reviews its own screenshots.
 - **Real assets**: logo, photos, team photo, reviews, case studies, address and hours. **Never invent reviews, testimonials, team members or case studies.** Leave a clearly marked placeholder and list it in the final report, because fake social proof is deceptive and can be illegal.
 - **Data & accounts**: are there logins, forms or stored user data? If yes, the security phase covers auth, RLS and encryption. If no, most of it doesn't apply.
 - **Motion appetite**: subtle polish, or a 3D centrepiece? Low-end mobile audience?
@@ -47,6 +48,7 @@ Stop when the answers would no longer change what gets built.
 
 ### 2 · Brainstorm (`superpowers:brainstorming`)
 Follow that skill: offer 2–3 concepts with trade-offs and recommend one. For interactive sites, each concept names its **signature interaction**, the one moving moment people remember (for example "the product assembles in 3D as you scroll"). One strong signature beats ten small effects.
+**Extending a project that already has an approved direction:** skip new concepts. Append a dated section to `docs/architecture.md` and new rows to `docs/tasks.md`, reuse `DESIGN.md`, and still show the task table before building.
 
 ### 3 · Architecture (`engineering:system-design`)
 Write `docs/architecture.md` in the project: pages and routes, components, data model, where secrets live, and the deployment target.
@@ -73,6 +75,7 @@ Give a rough total too. If the session runs well past it (for example, double), 
 
 When two tasks meet at a module, write its exact interface into both briefs so they can be built side by side. When several tasks touch one stylesheet, give each its own named, marked block.
 Show the table to the user before building, since it decides cost.
+When a task adds a new variant to an existing field (optional, a new kind, a new status), its brief lists every file that branches on that field (grep it), and its done-check covers each one. Tests for the new feature don't exercise old paths that silently change meaning.
 
 ### 6 · Build
 Dispatch subagents with the Agent tool and its `model` parameter. Run at most two subagents at once and queue the rest. Tasks that touch the same files run in sequence. Pick skills per task:
@@ -99,6 +102,9 @@ Done when: <verifiable check>. Run it and report the evidence.
 Report: files changed, check output, open questions. No silent fallbacks.
 ```
 When a subagent reports back, check its evidence before you mark the task done. A claim without output doesn't count. For visual work, open its screenshots yourself: a visual task with no renders is not done. Cap visual tuning at 3 rounds, then report what remains.
+- A task that changes stored data (schema, version, keys) runs the full e2e suite in its done-check, not only unit tests: stored shape leaks into export, import and fixtures.
+- Reject a done-check that adds a step a real user wouldn't take (an extra reload, a warm-up visit); report it as a gap instead.
+- If a subagent stops early (usage limit, error), resume it with SendMessage once possible; don't spawn a fresh agent for the same task.
 
 ### 7 · Harden (`references/security.md`)
 Run the security checklist: hide API keys, scan and purge git secrets, RLS, encryption of sensitive data, password hashing, headers. Send a security-review subagent (`ecc:security-reviewer`, opus). Rewriting git history is destructive, so ask the user before running it.
@@ -108,6 +114,8 @@ Go through all 20 items. Mark each one **done / n/a (why) / blocked on user (wha
 
 ### 9 · Test + debug
 - Playwright: smoke tests for each page, primary CTA flow, form submit leading to the thank-you page, 404 route, mobile viewport (375px) with the sticky CTA visible, and `prefers-reduced-motion` emulation.
+- Before testing, confirm the server on your port is yours (check the page title). A stale server from another project looks like a broken app.
+- For gated pages, the test script reads the key from its local file or env. Never type a secret into a tool call or chat.
 - Read the console and network logs. Zero errors is the bar.
 - When something fails, use `superpowers:systematic-debugging`: find the root cause before you fix anything.
 
@@ -119,7 +127,7 @@ Run these two at a time (the two-agent cap holds here too). The accessibility ag
 Fix the blocking findings and the two weakest design scores. List the rest in the report.
 
 ### 11 · Ship
-Commit, then create the repo, push, set the hosting env vars, apply database migrations and deploy. Ask before creating the repo and before applying migrations. Read the live URL from the hosting project's domain list (never assume `<name>.vercel.app` is yours: the plain name may belong to someone else). On that URL, check that every page returns 200, that the CSP and security headers are there, and that dev-only pages return 404. Verify the database from outside with the public key: allowed calls work and denied ones fail.
+Commit, then create the repo, push, set the hosting env vars, apply database migrations and deploy. Ask before creating the repo and before applying migrations. Set build-time env vars before the first deploy (Vite inlines `VITE_*` at build). If the CLI is blocked, use the hosting MCP: create the project without deploying, set env, then deploy. Read the live URL from the hosting project's domain list (never assume `<name>.vercel.app` is yours: the plain name may belong to someone else). On that URL, check that every page returns 200, that the CSP and security headers are there, and that dev-only pages return 404. Verify the database from outside with the public key: allowed calls work and denied ones fail.
 
 ### 12 · Live E2E in Chrome (`anthropic-skills:chrome-browser`)
 Load that skill, open the live URL in a new tab, and walk through it the way a real visitor would: land on the page, scroll through the signature interaction, use the CTA, submit the form, reach the thank-you page, try a bad URL to get the 404, switch to a mobile width, and check the console. Record a GIF of the main flow. Report what you saw, with screenshots of anything wrong. Don't create real records while you're at it: no finished daily scores, no form submissions to real inboxes. If Chrome is unavailable or its screenshots fail twice, run the same walkthrough with Playwright against the live URL and say so.
