@@ -8,6 +8,8 @@ Pick the cheapest model that will get the task right the first time. A failed ch
 | `sonnet` | Standard building: one component or page with a clear design | page sections, forms plus the thank-you page, the 404 page, scroll animations, Playwright tests, code review, FAQ/schema markup |
 | `opus` | Ambiguous, cross-cutting or high-stakes work | architecture, custom shaders and complex R3F scenes, auth/RLS/encryption, security review, bugs where the first fix failed, performance work on a 3D scene |
 
+With subagent-driven development: `haiku` only when the brief contains the exact code, or for a scoped re-review of a small fix diff. Implementers working from prose start at `sonnet` (cheap models take 2–3× the turns on multi-step work). The brainstorm builder check runs on `sonnet`.
+
 Move a task up one tier when:
 - it touches auth, payments, user data or secrets
 - the previous attempt failed or the subagent reported doubts

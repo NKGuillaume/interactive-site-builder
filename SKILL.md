@@ -45,15 +45,19 @@ Find what is missing from the idea before any design work. Ask in batches of up 
 - **Motion appetite**: subtle polish, or a 3D centrepiece? Low-end mobile audience?
 - **Integrations**: analytics ID, maps, form destination, domain, hosting.
 Stop when the answers would no longer change what gets built.
+When `superpowers:brainstorming` runs, its one-question-at-a-time style wins; treat this list as ground to cover, not batches.
+Offer choices as clickable AskUserQuestion options, never prose bullets. If a short reply (“go”, “1”) would count as approval or pick a fork, or a free-text answer changes a different setting, restate the full resulting rule in one line (or confirm with one question) before dispatching.
 
 ### 2 · Brainstorm (`superpowers:brainstorming`)
 Follow that skill: offer 2–3 concepts with trade-offs and recommend one. For interactive sites, each concept names its **signature interaction**, the one moving moment people remember (for example "the product assembles in 3D as you scroll"). One strong signature beats ten small effects.
+New product name: check the web, GitHub repo names and `<name>.vercel.app` before proposing it.
+**Content-driven games:** before the spec is approved, show 3–5 real sample items per round kind and a simulated score range. Users judge content by seeing it; a round kind dropped after building costs a full sweep.
 **Extending a project that already has an approved direction:** skip new concepts. Append a dated section to `docs/architecture.md` and new rows to `docs/tasks.md`, reuse `DESIGN.md`, and still show the task table before building.
 
 ### 3 · Architecture (`engineering:system-design`)
 Write `docs/architecture.md` in the project: pages and routes, components, data model, where secrets live, and the deployment target.
 **Default stack** when the user names none: Next.js (App Router) + TypeScript + Tailwind + react-three-fiber/drei for 3D + Motion for UI animation. Add Supabase only if there's real data or auth. Deploy to Vercel. Use whatever already exists in the project rather than this default.
-If the project starts as a copy of another, list every copied identity constant in `docs/architecture.md` (name, launch or epoch dates, table and storage prefixes, channel names, domains) and reset each one.
+If the project starts as a copy of another, list every copied identity constant in `docs/architecture.md` (name, launch or epoch dates, table and storage prefixes, channel names, domains) and reset each one. Include logic that depends on the launch date (served days, streaks, “today”): before launch, nothing counts as served.
 If there is multiplayer, user data or auth, write a one-paragraph **trust model** into `docs/architecture.md`: who can send what, and what the server or host re-checks. Phase 7 then confirms it rather than discovering it.
 
 ### 4 · Design direction
@@ -62,6 +66,7 @@ If there is multiplayer, user data or auth, write a one-paragraph **trust model*
 2. `ui-ux-pro-max` supplies palette, type pairing and UX rules for this product type.
 3. `impeccable` writes `DESIGN.md` (tokens, type scale, spacing, components).
 4. `emil-design-eng` sets interaction polish: easing, durations, hover and press states, enter and exit motion.
+Default presentation: 2–3 directions on one canvas, same screen and state, palette and type beside each, so the user picks in one word. Games may show this right after the brainstorm.
 Output: `DESIGN.md` plus a one-paragraph motion spec (what moves, why, how long, which easing, and the reduced-motion fallback).
 Once the user approves `DESIGN.md`, it overrides generic taste rules and design-hook findings. Suppress such findings narrowly, giving that as the reason.
 
@@ -74,11 +79,12 @@ Break the work into tasks small enough for one subagent each, and give each task
 Give a rough total too. If the session runs well past it (for example, double), tell the user before starting more opus work.
 
 When two tasks meet at a module, write its exact interface into both briefs so they can be built side by side. When several tasks touch one stylesheet, give each its own named, marked block.
-Show the table to the user before building, since it decides cost.
+Show the table to the user before building, since it decides cost. Give the cost column a unit (for example agent-minutes).
+Each task restates the exact values it uses (numbers, names, ranges): a subagent sees only its brief. After a mid-build rule change, update the plan’s constraints and add a “Changes since the brief” block to every dispatch still running or to come.
 When a task adds a new variant to an existing field (optional, a new kind, a new status), its brief lists every file that branches on that field (grep it), and its done-check covers each one. Tests for the new feature don't exercise old paths that silently change meaning.
 
 ### 6 · Build
-Dispatch subagents with the Agent tool and its `model` parameter. Run at most two subagents at once and queue the rest. Tasks that touch the same files run in sequence. Pick skills per task:
+Dispatch subagents with the Agent tool and its `model` parameter. Run at most two subagents at once and queue the rest. Tasks that touch the same files run in sequence. Under subagent-driven development never run two implementers; pair an implementer with a reviewer or a small fix on non-overlapping files. Every brief lists the files it may touch and says to stage only those (no `git add -A`). Pick skills per task:
 - Page sections, scroll motion and hero video: `motionsites-web-builder`, `emil-design-eng`
 - 3D scene: `threejs-fundamentals` plus only the needed ones out of `-geometry`, `-materials`, `-lighting`, `-textures`, `-shaders`, `-animation`, `-interaction`, `-loaders`, `-postprocessing`, `-asset-pipeline`; `threejs-react-three-fiber` for R3F; always `threejs-performance`
 - Every UI task also loads `ecc:accessibility`.
@@ -100,6 +106,7 @@ You may be resuming: check the current state of your files first. Use your own d
 Rules (Karpathy): state assumptions; simplest working solution; no unrequested features; surgical edits.
 Done when: <verifiable check>. Run it and report the evidence.
 Report: files changed, check output, open questions. No silent fallbacks.
+(A grep done-check lists its expected hits; never split or obfuscate a string to empty a grep.)
 ```
 When a subagent reports back, check its evidence before you mark the task done. A claim without output doesn't count. For visual work, open its screenshots yourself: a visual task with no renders is not done. Cap visual tuning at 3 rounds, then report what remains.
 - A task that changes stored data (schema, version, keys) runs the full e2e suite in its done-check, not only unit tests: stored shape leaks into export, import and fixtures.
